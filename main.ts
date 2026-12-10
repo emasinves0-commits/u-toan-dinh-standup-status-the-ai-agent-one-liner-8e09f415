@@ -2,7 +2,7 @@
 // The grader runs this program and reads entry.txt from the output
 // directory it assigns through MAKEFUN_OUTPUT_DIR.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The status line, exactly as it must land in entry.txt.
@@ -29,9 +29,12 @@ function main(): void {
   }
   // Prefer the grader-provided output directory; fall back to /output
   // so a bare local run still produces the artifact somewhere sane.
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  const outputDir =
+    process.env.MAKEFUN_OUTPUT_DIR || process.env.OUTPUT_DIR || "/output";
   mkdirSync(outputDir, { recursive: true });
-  writeFileSync(join(outputDir, ENTRY_FILENAME), ENTRY, "utf8");
+  const entryPath = join(outputDir, ENTRY_FILENAME);
+  writeFileSync(entryPath, ENTRY, "utf8");
+  chmodSync(entryPath, 0o644);
 }
 
 main();
